@@ -1,8 +1,7 @@
-[![NBC8](https://img.youtube.com/vi/muJnM_VzK4E/0.jpg)](https://www.youtube.com/watch?v=muJnM_VzK4E)
+[![NBC8](https://img.youtube.com/vi/6uNJqMlXn80/0.jpg)](https://www.youtube.com/watch?v=6uNJqMlXn80)
 
 NBC Assignment 8
-- Simple drone delivery flight game
-- 3 waves of delivery in each stage
-- Different numbers of package in each wave
-- Additinal enemies and package in each level
-- Basic HUD and UI
+- 3 waves in each levels
+- New enemies in different levels
+- Life/timer system and gameover/gameclear check
+- Basic UI/HUD design.
