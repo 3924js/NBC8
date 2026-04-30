@@ -13,7 +13,7 @@ class TRICKYDRONEDELIVERY_API AHoldable : public AActor
 	GENERATED_BODY()
 
 	// Called every frame
-	virtual void Tick(float DeltaTime) override;
+	//virtual void Tick(float DeltaTime) override;
 	
 public:	
 	// Sets default values for this actor's properties
@@ -24,10 +24,11 @@ public:
 	bool GetIsVulnerable();
 	float GetImpulseDamageThreshold();
 	
+	
 
 	void DisablePhysics();
 
-	void AddDamage();
+	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser) override;
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

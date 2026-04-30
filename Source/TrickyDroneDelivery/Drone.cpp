@@ -1,15 +1,17 @@
 // Drone.cpp
 #include "Drone.h"
+#include "Kismet/GameplayStatics.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
-//#include "PhysicsEngine/PhysicsHandleComponent.h"
 #include "PhysicsEngine/PhysicsConstraintComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/FloatingPawnMovement.h"
+#include "Camera/CameraComponent.h"
 #include "EnhancedInputComponent.h"
+
 #include "Holdable.h"
 #include "DronePlayerController.h"
-#include "Camera/CameraComponent.h"
+
 
 // Sets default values
 ADrone::ADrone()
@@ -68,6 +70,11 @@ void ADrone::BeginPlay()
 	HoldPoint->OnComponentEndOverlap.AddDynamic(this, &ADrone::MakeNotReadyToHold);
 }
 
+AActor* ADrone::GetHoldableActor()
+{
+	return HoldableActor;
+}
+
 // Called to bind functionality to input
 void ADrone::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
@@ -122,16 +129,6 @@ void ADrone::Tick(float DeltaTime)
 		TargetRotation.Roll = GetActorRotation().Roll;
 	}
 	SetActorRotation(FMath::RInterpTo(GetActorRotation(), TargetRotation, DeltaTime, RotationLerpRate));
-
-	/*
-	if (IsHolding && PhysicalHandleComp->GetGrabbedComponent())
-	{
-		// 드론 기준 홀드 위치 계산 (앞쪽 100cm 예시)
-		FVector TargetLocation = GetActorLocation() - GetActorUpVector() * HoldingDistance;
-		FRotator TargetRotation = GetActorRotation();
-
-		PhysicalHandleComp->SetTargetLocationAndRotation(TargetLocation, TargetRotation);
-	}*/
 }
 
 void ADrone::ChangeDesiredVelocity(const FInputActionValue& Value)
@@ -234,17 +231,6 @@ void ADrone::Hold()
 	if (IsHolding || !IsValid(HoldableActor)) {
 		return;
 	}
-	//HoldableActor->DisablePhysics();
-	////HoldableActor->AttachToComponent(HoldPoint,FAttachmentTransformRules::KeepWorldTransform);
-
-	//UE_LOG(LogTemp, Warning, TEXT("can grab: %d"), Target == nullptr);
-	/*
-	//HoldableActor->SetActorRelativeLocation(FVector(0, 0, HoldingDistance));
-	//HoldableActor->SetActorRelativeRotation(FRotator::ZeroRotator);
-	//HoldableActor->DisablePhysics();
-	//HoldableActor->AttachToComponent(HoldPoint, FAttachmentTransformRules::KeepWorldTransform);
-	HoldableActor->SetHeld(this);
-	IsHolding = true;*/
 
 	//Set PhysicalConstraint
 	UPrimitiveComponent* Target = HoldableActor->FindComponentByClass<UPrimitiveComponent>();
@@ -264,15 +250,6 @@ void ADrone::Hold()
 	HoldableActor->SetHeld(this);
 	HoldableActorMass = HoldableActor->FindComponentByClass<UStaticMeshComponent>()->GetMass();
 	IsHolding = true;
-
-	/*
-	UE_LOG(LogTemp, Warning, TEXT("Physical Handle Called!"));
-	UPrimitiveComponent* Target = HoldableActor->FindComponentByClass<UPrimitiveComponent>();
-	PhysicalHandleComp->GrabComponentAtLocationWithRotation(Target, NAME_None, Target->GetComponentLocation(), Target->GetComponentRotation());
-	HoldableActor->OnDestroyed.AddDynamic(this, &ADrone::SeUnholding);
-	Target->OnComponentHit.AddDynamic(this, &ADrone::OnHoldableCollision);
-	HoldableActor->SetHeld(this);
-	IsHolding = true;*/
 }
 
 void ADrone::Unhold(AActor* DestroyedActor)
@@ -291,13 +268,6 @@ void ADrone::Unhold(AActor* DestroyedActor)
 	HoldableActor = nullptr;
 	//Unset PhysicalConstraint
 	PhysicsConstraint->BreakConstraint();
-	
-
-	/*
-	HoldableActor->OnDestroyed.RemoveDynamic(this, &ADrone::SeUnholding);
-	PhysicalHandleComp->ReleaseComponent();
-	IsHolding = false;
-	HoldableActor = nullptr;*/
 }
 
 void ADrone::OnHoldableCollision(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
@@ -313,10 +283,8 @@ void ADrone::OnHoldableCollision(UPrimitiveComponent* HitComp, AActor* OtherActo
 void ADrone::CollideWhileHolding(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
 	float ImpulseStrength = FVector::DotProduct(GetVelocity(), -Hit.ImpactNormal) * HoldableActorMass;
-	UE_LOG(LogTemp, Warning, TEXT("DroneCollided! - %f "), ImpulseStrength);
-	if (HoldableActor->GetIsVulnerable() && ImpulseStrength > HoldableActor->GetImpulseDamageThreshold() / 10) {
-		UE_LOG(LogTemp, Warning, TEXT("DamageFromDrone!"));
-		HoldableActor->AddDamage();
+	if (ImpulseStrength > HoldableActor->GetImpulseDamageThreshold() / 10) {
+		UGameplayStatics::ApplyDamage(HoldableActor, 1,nullptr,this,UDamageType::StaticClass());
 	}
 }
 

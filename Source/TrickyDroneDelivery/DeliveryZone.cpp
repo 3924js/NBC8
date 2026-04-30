@@ -4,7 +4,9 @@
 #include "DeliveryZone.h"
 #include "Holdable.h"
 #include "Drone.h"
-#include "Components/StaticMeshComponent.h"
+#include "TDDGameState.h"
+#include "TDDGameMode.h"
+
 
 // Sets default values
 ADeliveryZone::ADeliveryZone()
@@ -14,20 +16,24 @@ ADeliveryZone::ADeliveryZone()
 
 	MeshComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MeshComp"));
 	MeshComp->SetCollisionProfileName(FName("OverlapAll"));
-	MeshComp->OnComponentBeginOverlap.AddDynamic(this, &ADeliveryZone::AcceptDelivery);
+	RootComponent = MeshComp;
 }
 
 // Called when the game starts or when spawned
 void ADeliveryZone::BeginPlay()
 {
 	Super::BeginPlay();
-	
+	MeshComp->OnComponentBeginOverlap.AddDynamic(this, &ADeliveryZone::AcceptDelivery);
 }
 
 void ADeliveryZone::AcceptDelivery(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	//UE_LOG(LogTemp, Warning, TEXT("Package Delivered"));
 	if (OtherActor->IsA(AHoldable::StaticClass())) {
+		ATDDGameState* GS = GetWorld()->GetGameState<ATDDGameState>();
+		if (IsValid(GS)) {
+			GS->DeliverPackage();
+		}
 		OtherActor->Destroy();
 	}
 }

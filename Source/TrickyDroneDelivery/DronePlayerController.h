@@ -7,9 +7,8 @@
 
 class UInputAction;
 class UInputMappingContext;
-/**
- * 
- */
+class UTDDHUD;
+
 UCLASS()
 class TRICKYDRONEDELIVERY_API ADronePlayerController : public APlayerController
 {
@@ -31,6 +30,10 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = Input)
 	UInputAction* IA_Interact;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = UI)
+	TSubclassOf<UTDDHUD> HUDClass;
+
 
 	virtual void BeginPlay() override;
 };

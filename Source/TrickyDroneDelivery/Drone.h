@@ -32,6 +32,7 @@ public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
 	bool GetIsHolding();
+	AActor* GetHoldableActor();
 
 protected:
 	// Called when the game starts or when spawned
